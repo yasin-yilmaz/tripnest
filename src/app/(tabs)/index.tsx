@@ -2,15 +2,15 @@ import { FlatList } from "react-native";
 
 import Card from "@/components/home/Card";
 import Discovery from "@/components/home/Discovery";
+import MainHeader from "@/components/home/MainHeader";
 import Container from "@/components/UI/Container";
-import Text from "@/components/UI/Text";
 
 import { PROPERTIES } from "@/data/dummyData";
 
 const HomeTab = () => {
   return (
     <Container>
-      <Text variant="title">Home Page</Text>
+      <MainHeader />
       <FlatList
         data={PROPERTIES}
         keyExtractor={(item) => item.id}
