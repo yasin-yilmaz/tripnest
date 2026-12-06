@@ -1,11 +1,10 @@
-import { Text } from "react-native";
-
+import Header from "@/components/home/Header";
 import Container from "@/components/UI/Container";
 
 const ProfileTab = () => {
   return (
     <Container>
-      <Text>ProfileTab</Text>
+      <Header title="Profile" />
     </Container>
   );
 };
