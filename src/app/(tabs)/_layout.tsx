@@ -1,5 +1,4 @@
 import { Tabs } from "expo-router";
-import { StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 const TabsLayout = () => {
@@ -57,5 +56,3 @@ const TabsLayout = () => {
 };
 
 export default TabsLayout;
-
-const styles = StyleSheet.create({});

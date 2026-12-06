@@ -1,4 +1,4 @@
-import { StyleSheet, Text } from "react-native";
+import { Text } from "react-native";
 
 import Container from "@/components/UI/Container";
 
@@ -11,5 +11,3 @@ const ProfileTab = () => {
 };
 
 export default ProfileTab;
-
-const styles = StyleSheet.create({});

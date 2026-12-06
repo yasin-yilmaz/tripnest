@@ -1,8 +1,8 @@
-import { FlatList, View } from "react-native";
+import { FlatList } from "react-native";
 
 import Card from "@/components/home/Card";
+import Discovery from "@/components/home/Discovery";
 import Container from "@/components/UI/Container";
-import Image from "@/components/UI/Image";
 import Text from "@/components/UI/Text";
 
 import { PROPERTIES } from "@/data/dummyData";
@@ -14,6 +14,7 @@ const HomeTab = () => {
       <FlatList
         data={PROPERTIES}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={<Discovery properties={PROPERTIES} />}
         renderItem={({ item: property }) => <Card property={property} />}
         showsVerticalScrollIndicator={false}
       />

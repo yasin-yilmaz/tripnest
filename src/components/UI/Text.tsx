@@ -1,4 +1,4 @@
-import { Text as RNText, View, type TextProps } from "react-native";
+import { Text as RNText, type TextProps } from "react-native";
 import { twMerge } from "tailwind-merge";
 
 const variantStyles = {

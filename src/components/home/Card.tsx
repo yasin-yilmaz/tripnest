@@ -2,7 +2,6 @@ import { BlurView } from "expo-blur";
 import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import Image from "@/components/UI/Image";
 import Text from "@/components/UI/Text";
 
 import CaruselItem from "./CaruselItem";

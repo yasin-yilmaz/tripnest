@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 const Modal = () => {
   return (
@@ -9,5 +9,3 @@ const Modal = () => {
 };
 
 export default Modal;
-
-const styles = StyleSheet.create({});
