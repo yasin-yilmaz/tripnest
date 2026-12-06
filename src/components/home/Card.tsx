@@ -5,6 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import Image from "@/components/UI/Image";
 import Text from "@/components/UI/Text";
 
+import CaruselItem from "./CaruselItem";
+
 type Props = {
   property: TProperty;
 };
@@ -13,10 +15,7 @@ const Card = ({ property }: Props) => {
   return (
     <View className="border-b border-gray-200 p-4">
       <View className="relative">
-        <Image
-          source={{ uri: property.images[0] }}
-          className="h-[200px] w-full rounded-lg"
-        />
+        <CaruselItem property={property} />
 
         <View className="absolute bottom-8 left-0 right-0 flex-row items-center justify-between px-8">
           <View className="flex-row items-center overflow-hidden rounded-xl">

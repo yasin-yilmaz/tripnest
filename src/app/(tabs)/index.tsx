@@ -15,6 +15,7 @@ const HomeTab = () => {
         data={PROPERTIES}
         keyExtractor={(item) => item.id}
         renderItem={({ item: property }) => <Card property={property} />}
+        showsVerticalScrollIndicator={false}
       />
     </Container>
   );
