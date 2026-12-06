@@ -61,3 +61,8 @@ type TICartItem = {
   image: string;
   property?: Property;
 };
+
+type TFavorite = TProperty & {
+  widthRatio: number;
+  heightRatio: number;
+};
