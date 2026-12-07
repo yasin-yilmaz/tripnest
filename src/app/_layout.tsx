@@ -4,6 +4,7 @@ import "@/styles/global.css";
 
 import { PropsWithChildren } from "react";
 
+import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "@react-navigation/native";
 
@@ -24,6 +25,7 @@ const Providers = ({ children }: PropsWithChildren) => {
 export default function RootLayout() {
   return (
     <Providers>
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
