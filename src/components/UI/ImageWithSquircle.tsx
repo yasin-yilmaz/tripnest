@@ -5,7 +5,7 @@ import SquircleView from "react-native-fast-squircle";
 
 type Props = {
   image: string;
-  width?: number;
+  width?: number | string;
   height?: number;
   borderRadius?: number;
 };

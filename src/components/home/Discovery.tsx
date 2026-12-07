@@ -1,4 +1,5 @@
 import { BlurView } from "expo-blur";
+import { router } from "expo-router";
 import { SquircleButton, SquircleView } from "expo-squircle-view";
 import { FlatList, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,6 +24,7 @@ const Discovery = ({ properties }: Props) => {
           paddingVertical: 16,
           paddingHorizontal: 24,
         }}
+        onPress={() => router.navigate("/search")}
       >
         <Ionicons name="search" size={24} color="gray" />
         <View className="mx-4">
