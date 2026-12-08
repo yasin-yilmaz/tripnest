@@ -66,3 +66,11 @@ type TFavorite = TProperty & {
   widthRatio: number;
   heightRatio: number;
 };
+
+type TAmenity =
+  | "WiFi"
+  | "Kitchen"
+  | "Pool"
+  | "Air conditioning"
+  | "Pet friendly"
+  | "Free parking";
