@@ -1,6 +1,3 @@
-import { useEffect } from "react";
-
-import { router } from "expo-router";
 import { FlatList } from "react-native";
 
 import Card from "@/components/home/Card";
@@ -11,12 +8,6 @@ import Container from "@/components/UI/Container";
 import { PROPERTIES } from "@/data/dummyData";
 
 const HomeTab = () => {
-  useEffect(() => {
-    setTimeout(() => {
-      router.navigate("/welcome");
-    }, 500);
-  }, []);
-
   return (
     <Container>
       <MainHeader />

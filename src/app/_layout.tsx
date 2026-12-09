@@ -2,12 +2,16 @@ import { Stack } from "expo-router";
 
 import "@/styles/global.css";
 
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect } from "react";
 
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useReactQueryDevTools } from "@dev-plugins/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ThemeProvider } from "@react-navigation/native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import { logAPi } from "@/utils/log";
 
 import theme from "@/themes/useTheme";
 
@@ -15,12 +19,18 @@ export const unstable_settings = {
   anchor: "(tabs)",
 };
 
+export const queryClient = new QueryClient();
+
 const Providers = ({ children }: PropsWithChildren) => {
+  useReactQueryDevTools(queryClient);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <ThemeProvider value={theme}>{children}</ThemeProvider>
-      </BottomSheetModalProvider>
+      <QueryClientProvider client={queryClient}>
+        <BottomSheetModalProvider>
+          <ThemeProvider value={theme}>{children}</ThemeProvider>
+        </BottomSheetModalProvider>
+      </QueryClientProvider>
     </GestureHandlerRootView>
   );
 };
@@ -36,6 +46,7 @@ export default function RootLayout() {
         <Stack.Screen name="signin" />
         <Stack.Screen name="signup" />
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="checkout" />
 
         <Stack.Screen
           name="modal"

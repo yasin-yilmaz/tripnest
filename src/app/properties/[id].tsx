@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
-import { useLocalSearchParams } from "expo-router";
+import { differenceInDays } from "date-fns";
+import { router, useLocalSearchParams } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
+import { nanoid } from "nanoid/non-secure";
 import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomSheet, {
@@ -24,12 +26,15 @@ import Text from "@/components/UI/Text";
 import { PROPERTIES } from "@/data/dummyData";
 
 import { today } from "@/constants";
+import useCartStore from "@/store/useCart";
 import { calendarTheme } from "@/themes/calendarTheme";
 import { COLORS } from "@/themes/colors";
 
 const PropertyDetailScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { calendarActiveDateRanges, onCalendarDayPress } = useDateRange();
+
+  const addItem = useCartStore((state) => state.addItem);
 
   const currentProterty = PROPERTIES.find((pro) => pro.id === id);
 
@@ -50,9 +55,17 @@ const PropertyDetailScreen = () => {
     [],
   );
 
-  useEffect(() => {
-    console.log(calendarActiveDateRanges);
-  }, [calendarActiveDateRanges]);
+  const calculateDays = () => {
+    if (!calendarActiveDateRanges[0]?.startId) return 0;
+    if (!calendarActiveDateRanges[0]?.endId) return 1;
+
+    const startDate = new Date(calendarActiveDateRanges[0].startId);
+    const endDate = new Date(calendarActiveDateRanges[0].endId);
+
+    return differenceInDays(endDate, startDate) + 1;
+  };
+
+  const hasSelectedDates = Boolean(calendarActiveDateRanges[0]?.startId);
 
   if (!currentProterty)
     return (
@@ -128,7 +141,31 @@ const PropertyDetailScreen = () => {
             preserveSmoothing
             className="mx-8 w-full flex-row items-center justify-center gap-2"
             style={{ padding: 16 }}
-            onPress={() => bottomSheetRef.current?.close()}
+            onPress={() => {
+              bottomSheetRef.current?.close();
+
+              if (!hasSelectedDates || !calendarActiveDateRanges[0].startId) {
+                console.log("error");
+                return;
+              }
+
+              const cartItem: TICartItem = {
+                id: nanoid(),
+                image: currentProterty.images[0],
+                name: currentProterty.name,
+                product: currentProterty.id,
+                price_per_night: currentProterty.price_per_night,
+                quantity: 1,
+                startDate: calendarActiveDateRanges[0].startId,
+                endDate:
+                  calendarActiveDateRanges[0]?.endId ??
+                  calendarActiveDateRanges[0].startId,
+                days: calculateDays(),
+              };
+              console.log(cartItem);
+              addItem(cartItem);
+              router.push("/checkout");
+            }}
           >
             <Ionicons name="checkmark-circle" size={20} color={"white"} />
             <Text variant="button">Confirm</Text>
