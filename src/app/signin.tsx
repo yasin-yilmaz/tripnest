@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
 import { TextInput, View } from "react-native";
 
@@ -10,11 +11,31 @@ import Text from "@/components/UI/Text";
 
 import Logo from "@/assets/icons/logo.png";
 
+import { apiClient } from "@/api/apiClient";
+
+import useAuth from "@/auth";
 import { COLORS } from "@/themes/colors";
 
 const SigninScreen = () => {
+  const signIn = useAuth((state) => state.signIn);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const signinHandler = async () => {
+    try {
+      const res = await apiClient.post("/users/login", {
+        email,
+        password,
+      });
+      signIn({
+        access: res.data.token,
+      });
+      router.push("/");
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <Container>
@@ -52,6 +73,7 @@ const SigninScreen = () => {
             marginTop: "auto",
             paddingVertical: 16,
           }}
+          onPress={signinHandler}
         >
           <Text variant="button" className="text-center">
             Sign In

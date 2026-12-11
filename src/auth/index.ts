@@ -40,3 +40,6 @@ const useAuth = create<TAuthState>()(
 );
 
 export default useAuth;
+
+export const getToken = () => useAuth.getState().token;
+export const signOut = () => useAuth.getState().signOut();

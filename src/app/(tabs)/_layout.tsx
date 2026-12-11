@@ -1,7 +1,29 @@
-import { Tabs } from "expo-router";
+import { useCallback, useEffect } from "react";
+
+import { Redirect, SplashScreen, Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
+import useAuth from "@/auth";
+
 const TabsLayout = () => {
+  const { status } = useAuth();
+
+  const hideSplash = useCallback(async () => {
+    await SplashScreen.hideAsync();
+  }, []);
+
+  useEffect(() => {
+    if (status !== "idle") {
+      setTimeout(() => {
+        hideSplash();
+      }, 1000);
+    }
+  }, [hideSplash, status]);
+
+  if (status === "idle" || status === "signOut") {
+    return <Redirect href={"/welcome"} />;
+  }
+
   return (
     <Tabs
       screenOptions={{

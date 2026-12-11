@@ -7,6 +7,7 @@ import Container from "@/components/UI/Container";
 import ImageWithSquircle from "@/components/UI/ImageWithSquircle";
 import Text from "@/components/UI/Text";
 
+import useAuth from "@/auth";
 import { COLORS } from "@/themes/colors";
 
 const user: TUser = {
@@ -22,13 +23,15 @@ const user: TUser = {
 };
 
 const ProfileTab = () => {
+  const signOut = useAuth((state) => state.signOut);
+
   return (
     <Container>
       <Header
         title="Profile"
         headerAction={{
           name: "log-out",
-          onPress: () => console.log("log-out"),
+          onPress: () => signOut(),
         }}
       />
       <View className="flex-row items-center justify-center">

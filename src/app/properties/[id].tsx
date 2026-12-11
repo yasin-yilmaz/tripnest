@@ -145,7 +145,7 @@ const PropertyDetailScreen = () => {
               bottomSheetRef.current?.close();
 
               if (!hasSelectedDates || !calendarActiveDateRanges[0].startId) {
-                console.log("error");
+                console.error("error");
                 return;
               }
 
@@ -162,7 +162,7 @@ const PropertyDetailScreen = () => {
                   calendarActiveDateRanges[0].startId,
                 days: calculateDays(),
               };
-              console.log(cartItem);
+              // console.log(cartItem);
               addItem(cartItem);
               router.push("/checkout");
             }}
