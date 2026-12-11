@@ -4,7 +4,7 @@ import { differenceInDays } from "date-fns";
 import { router, useLocalSearchParams } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
 import { nanoid } from "nanoid/non-secure";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -16,14 +16,16 @@ import {
   toDateId,
   useDateRange,
 } from "@marceloterreiro/flash-calendar";
+import { useQuery } from "@tanstack/react-query";
 
 import Header from "@/components/home/Header";
 import AmenitiesList from "@/components/properties/AmenitiesList";
 import PropertyImage from "@/components/properties/PropertyImage";
 import Container from "@/components/UI/Container";
+import LoadingIndicator from "@/components/UI/LoadingIndicator";
 import Text from "@/components/UI/Text";
 
-import { PROPERTIES } from "@/data/dummyData";
+import { apiClient } from "@/api/apiClient";
 
 import { today } from "@/constants";
 import useCartStore from "@/store/useCart";
@@ -32,11 +34,18 @@ import { COLORS } from "@/themes/colors";
 
 const PropertyDetailScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
+
+  const { data: currentProterty, isLoading } = useQuery<TProperty>({
+    queryKey: ["property" + id],
+    queryFn: async () => {
+      const { data } = await apiClient.get(`/properties/${id}`);
+      return data.property;
+    },
+  });
+
   const { calendarActiveDateRanges, onCalendarDayPress } = useDateRange();
 
   const addItem = useCartStore((state) => state.addItem);
-
-  const currentProterty = PROPERTIES.find((pro) => pro.id === id);
 
   const bottomSheetRef = useRef<BottomSheet>(null);
 
@@ -65,7 +74,7 @@ const PropertyDetailScreen = () => {
     return differenceInDays(endDate, startDate) + 1;
   };
 
-  const hasSelectedDates = Boolean(calendarActiveDateRanges[0]?.startId);
+  if (isLoading) return <LoadingIndicator />;
 
   if (!currentProterty)
     return (
@@ -73,6 +82,11 @@ const PropertyDetailScreen = () => {
         <Text>Property Not Found</Text>
       </Container>
     );
+
+  const hasSelectedDates = Boolean(calendarActiveDateRanges[0]?.startId);
+
+  const days = calculateDays();
+  const totalPrice = days * currentProterty.price_per_night;
 
   return (
     <Container>
@@ -85,9 +99,15 @@ const PropertyDetailScreen = () => {
           rating={4}
           isFavorite={currentProterty.is_favorite}
         />
-        <Text variant="subtitle-primary" className="mt-4">
-          {currentProterty.name}
-        </Text>
+        <View className="mt-4 flex-row items-center justify-between gap-4">
+          <Text variant="subtitle-primary">{currentProterty.name}</Text>
+          <View className="flex-row items-center gap-2">
+            <Ionicons name="pricetag" size={16} color={COLORS["primary"]} />
+            <Text variant="caption-primary">
+              {currentProterty.price_per_night} per night
+            </Text>
+          </View>
+        </View>
         <View className="flex-row items-center">
           <Ionicons name="location" size={16} color={COLORS["primary"]} />
           <Text variant="body-primary" className="text-center">
@@ -103,13 +123,47 @@ const PropertyDetailScreen = () => {
       </ScrollView>
 
       {/*BOTTOM BOOK NOW BUTTON */}
-      <View className="bottom-0 left-0 right-0 mx-4 mt-auto flex-row items-center justify-center">
+      <View className="bottom-0 left-0 right-0 mx-4 mt-auto flex-row items-center justify-center gap-4">
+        {hasSelectedDates ? (
+          <Pressable
+            className="items-center"
+            onPress={() => {
+              bottomSheetRef.current?.expand();
+            }}
+          >
+            <View className="flex-row items-center gap-1">
+              <Ionicons name="pricetag" color={COLORS["primary"]} size={16} />
+              <Text variant="body-primary" className="text-center">
+                {totalPrice}
+              </Text>
+            </View>
+            <Text variant="caption" className="text-center underline">
+              {days === 1 ? "1 night" : `${days} nights`}
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            className="flex-row items-center gap-2"
+            onPress={() => {
+              bottomSheetRef.current?.expand();
+            }}
+          >
+            <Ionicons
+              name="calendar-outline"
+              size={24}
+              color={COLORS["primary"]}
+            />
+            <Text variant="body-primary" className="text-center underline">
+              Select Dates
+            </Text>
+          </Pressable>
+        )}
         <SquircleButton
           className="flex-grow"
           backgroundColor={COLORS["primary"]}
           borderRadius={16}
           style={{ paddingVertical: 16 }}
-          onPress={() => bottomSheetRef.current?.snapToIndex(1)}
+          onPress={() => router.push("/checkout")}
         >
           <Text variant="button">Book Now!</Text>
         </SquircleButton>
@@ -123,10 +177,18 @@ const PropertyDetailScreen = () => {
         backdropComponent={renderBackdrop}
         style={{ zIndex: 100 }}
       >
-        <BottomSheetView style={{ flex: 1, padding: 36, alignItems: "center" }}>
-          <Text variant="body" className="text-center">
-            Pirce
-          </Text>
+        <BottomSheetView style={{ flex: 1, paddingHorizontal: 24 }}>
+          <View className="my-4 flex-row items-center justify-between">
+            <View className="flex-row items-center justify-center gap-4">
+              <Ionicons name="wallet" size={24} color={COLORS["primary"]} />
+              <Text variant="subtitle">
+                Price: $
+                {hasSelectedDates
+                  ? totalPrice
+                  : `${currentProterty.price_per_night} per night`}
+              </Text>
+            </View>
+          </View>
           <Calendar
             calendarMonthId={toDateId(new Date())}
             onCalendarDayPress={onCalendarDayPress}
@@ -139,7 +201,7 @@ const PropertyDetailScreen = () => {
             borderRadius={24}
             cornerSmoothing={100}
             preserveSmoothing
-            className="mx-8 w-full flex-row items-center justify-center gap-2"
+            className="mt-4 w-full flex-row items-center justify-center gap-2"
             style={{ padding: 16 }}
             onPress={() => {
               bottomSheetRef.current?.close();
@@ -162,9 +224,9 @@ const PropertyDetailScreen = () => {
                   calendarActiveDateRanges[0].startId,
                 days: calculateDays(),
               };
-              // console.log(cartItem);
+
               addItem(cartItem);
-              router.push("/checkout");
+              bottomSheetRef?.current?.close();
             }}
           >
             <Ionicons name="checkmark-circle" size={20} color={"white"} />
