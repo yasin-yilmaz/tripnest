@@ -1,7 +1,8 @@
 import { useState } from "react";
 
+import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
-import { TextInput, View } from "react-native";
+import { ActivityIndicator, TextInput, View } from "react-native";
 
 import Header from "@/components/home/Header";
 import Container from "@/components/UI/Container";
@@ -10,12 +11,51 @@ import Text from "@/components/UI/Text";
 
 import Logo from "@/assets/icons/logo.png";
 
+import { apiClient } from "@/api/apiClient";
+
+import useAuth from "@/auth";
 import { COLORS } from "@/themes/colors";
 
 const SignupScreen = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const signIn = useAuth((state) => state.signIn);
+  const setUser = useAuth((state) => state.setUser);
+
+  const registerHandler = async () => {
+    try {
+      if (!email || !password || !name) {
+        console.log("All fields are required");
+        return;
+      }
+      setIsLoading(true);
+      const signUpResponse = await apiClient.post("/users", {
+        name,
+        email,
+        password,
+      });
+      console.log(signUpResponse.data);
+      const loginResponse = await apiClient.post<{
+        token: string;
+        user: TUser;
+      }>("users/login", {
+        email,
+        password,
+      });
+      setUser(loginResponse.data.user);
+
+      signIn({
+        access: loginResponse.data.token,
+      });
+      setIsLoading(false);
+      router.push("/");
+    } catch (e) {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Container>
@@ -62,10 +102,15 @@ const SignupScreen = () => {
             marginTop: "auto",
             paddingVertical: 16,
           }}
+          onPress={registerHandler}
         >
-          <Text variant="button" className="text-center">
-            Sign Up
-          </Text>
+          {isLoading ? (
+            <ActivityIndicator color={"white"} />
+          ) : (
+            <Text variant="button" className="text-center">
+              Sign Up
+            </Text>
+          )}
         </SquircleButton>
       </View>
     </Container>

@@ -18,6 +18,7 @@ import { COLORS } from "@/themes/colors";
 
 const SigninScreen = () => {
   const signIn = useAuth((state) => state.signIn);
+  const setUser = useAuth((state) => state.setUser);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

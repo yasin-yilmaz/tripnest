@@ -8,9 +8,10 @@ type TToken = {
 };
 
 type TAuthState = {
+  user: TUser | null;
   token: TToken | null;
   status: "idle" | "signOut" | "signIn";
-
+  setUser: (user: TUser | null) => void;
   signIn: (data: TToken) => void;
   signOut: () => void;
   hydrate: () => void;
@@ -19,10 +20,12 @@ type TAuthState = {
 const useAuth = create<TAuthState>()(
   persist(
     (set, get) => ({
+      user: null,
       token: null,
       status: "idle",
+      setUser: (user) => set({ user }),
       signIn: (token) => set({ token, status: "signIn" }),
-      signOut: () => set({ token: null, status: "signOut" }),
+      signOut: () => set({ token: null, status: "signOut", user: null }),
       hydrate: () => {
         const { token } = get();
         if (token) {

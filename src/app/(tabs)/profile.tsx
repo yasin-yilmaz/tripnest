@@ -1,3 +1,4 @@
+import { useFocusEffect } from "expo-router";
 import { SquircleView } from "expo-squircle-view";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,8 +26,9 @@ type TUser = {
 
 const ProfileTab = () => {
   const signOut = useAuth((state) => state.signOut);
+  const user = useAuth((state) => state.user);
 
-  const { data: user, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["stats"],
     queryFn: async () => {
       const response = await apiClient.get("/users/stats");
@@ -34,7 +36,11 @@ const ProfileTab = () => {
     },
   });
 
-  if (isLoading) return <LoadingIndicator />;
+  useFocusEffect(() => {
+    refetch();
+  });
+
+  if (isLoading || !user) return <LoadingIndicator />;
 
   return (
     <Container>
@@ -47,7 +53,7 @@ const ProfileTab = () => {
       />
       <View className="flex-row items-center justify-center">
         <ImageWithSquircle
-          image={user?.image || ""}
+          image={user?.avatar || ""}
           width={256}
           height={256}
           borderRadius={48}
@@ -71,7 +77,7 @@ const ProfileTab = () => {
               Trips
             </Text>
             <Text variant="body" className="text-center">
-              {user?.bookingsCount || 0}
+              {data?.bookingsCount || 0}
             </Text>
           </View>
         </View>
@@ -84,7 +90,7 @@ const ProfileTab = () => {
               Favorite
             </Text>
             <Text variant="body" className="text-center">
-              {user?.favoritePropertiesCount}
+              {data?.favoritePropertiesCount}
             </Text>
           </View>
         </View>
@@ -97,7 +103,7 @@ const ProfileTab = () => {
               Albums
             </Text>
             <Text variant="body" className="text-center">
-              {user?.favoritePropertiesCount}
+              {data?.favoritePropertiesCount}
             </Text>
           </View>
         </View>
