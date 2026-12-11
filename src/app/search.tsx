@@ -2,21 +2,40 @@ import { useState } from "react";
 
 import { FlatList, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
+import { useDebounce } from "@uidotdev/usehooks";
 
 import Header from "@/components/home/Header";
 import SearchCard from "@/components/search/SearchCard";
 import Container from "@/components/UI/Container";
-import Text from "@/components/UI/Text";
+import LoadingIndicator from "@/components/UI/LoadingIndicator";
 
-import { PROPERTIES } from "@/data/dummyData";
+import { apiClient } from "@/api/apiClient";
 
-const SearchPage = () => {
+const SearchTab = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchQuery = useDebounce(searchTerm, 300);
+
+  const { data: properties = [], isLoading } = useQuery({
+    queryKey: ["properties-search", { searchTerm: debouncedSearchQuery }],
+    queryFn: async () => {
+      if (debouncedSearchQuery) {
+        const { data } = await apiClient.get(
+          `/properties/search?city=${debouncedSearchQuery}`,
+        );
+        return data.properties as TProperty[];
+      } else {
+        return [];
+      }
+    },
+    staleTime: 1000 * 60,
+  });
+
+  console.log(properties);
 
   return (
     <Container>
       <Header title="Search" />
-      <Text variant="body">{searchTerm}</Text>
 
       {/* SEACRH AREA */}
       <View className="mx-4 flex-row items-center justify-center rounded-xl bg-gray-200 px-4 py-2">
@@ -33,12 +52,14 @@ const SearchPage = () => {
       </View>
 
       <FlatList
-        data={PROPERTIES}
+        data={properties}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <SearchCard property={item} />}
+        ListFooterComponent={isLoading ? <LoadingIndicator /> : <></>}
+        showsVerticalScrollIndicator
       />
     </Container>
   );
 };
 
-export default SearchPage;
+export default SearchTab;
