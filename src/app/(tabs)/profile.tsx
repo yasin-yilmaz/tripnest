@@ -1,29 +1,40 @@
 import { SquircleView } from "expo-squircle-view";
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 
 import Header from "@/components/home/Header";
 import Container from "@/components/UI/Container";
 import ImageWithSquircle from "@/components/UI/ImageWithSquircle";
+import LoadingIndicator from "@/components/UI/LoadingIndicator";
 import Text from "@/components/UI/Text";
+
+import { apiClient } from "@/api/apiClient";
 
 import useAuth from "@/auth";
 import { COLORS } from "@/themes/colors";
 
-const user: TUser = {
-  id: "",
-  avatar:
-    "https://c7.alamy.com/comp/2PWERD5/student-avatar-illustration-simple-cartoon-user-portrait-user-profile-icon-youth-avatar-vector-illustration-2PWERD5.jpg",
-  bookings: [],
-  created_at: "",
-  email: "user@example.com",
-  name: "",
-  username: "user01",
-  properties: [],
+type TUser = {
+  id: string;
+  name: string;
+  email: string;
+  image: string;
+  favoritePropertiesCount: number;
+  bookingsCount: number;
 };
 
 const ProfileTab = () => {
   const signOut = useAuth((state) => state.signOut);
+
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["stats"],
+    queryFn: async () => {
+      const response = await apiClient.get("/users/stats");
+      return response.data.stats as TUser;
+    },
+  });
+
+  if (isLoading) return <LoadingIndicator />;
 
   return (
     <Container>
@@ -36,7 +47,7 @@ const ProfileTab = () => {
       />
       <View className="flex-row items-center justify-center">
         <ImageWithSquircle
-          image={user.avatar}
+          image={user?.image || ""}
           width={256}
           height={256}
           borderRadius={48}
@@ -44,10 +55,10 @@ const ProfileTab = () => {
       </View>
       <View className="mt-4 items-center">
         <Text variant="title" className="text-center">
-          {user.email}
+          {user?.email || ""}
         </Text>
         <Text variant="subtitle" className="text-center">
-          @{user.username}
+          @{user?.name}
         </Text>
       </View>
       <SquircleView className="m-4 mt-10 flex flex-row flex-wrap justify-around">
@@ -60,7 +71,7 @@ const ProfileTab = () => {
               Trips
             </Text>
             <Text variant="body" className="text-center">
-              4
+              {user?.bookingsCount || 0}
             </Text>
           </View>
         </View>
@@ -73,7 +84,7 @@ const ProfileTab = () => {
               Favorite
             </Text>
             <Text variant="body" className="text-center">
-              1
+              {user?.favoritePropertiesCount}
             </Text>
           </View>
         </View>
@@ -83,10 +94,10 @@ const ProfileTab = () => {
           </View>
           <View className="mt-4 flex-row items-center justify-center gap-4">
             <Text variant="body" className="text-center">
-              Favorite
+              Albums
             </Text>
             <Text variant="body" className="text-center">
-              1
+              {user?.favoritePropertiesCount}
             </Text>
           </View>
         </View>
