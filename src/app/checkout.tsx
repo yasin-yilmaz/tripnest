@@ -1,24 +1,95 @@
-import React from "react";
-
 import { format } from "date-fns";
+import { router } from "expo-router";
 import { SquircleButton, SquircleView } from "expo-squircle-view";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { toast } from "sonner-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useStripe } from "@stripe/stripe-react-native";
 
 import Header from "@/components/home/Header";
 import Container from "@/components/UI/Container";
 import ImageWithSquircle from "@/components/UI/ImageWithSquircle";
 import Text from "@/components/UI/Text";
 
+import { apiClient } from "@/api/apiClient";
+
 import useCartStore from "@/store/useCart";
 import { COLORS } from "@/themes/colors";
+
+type BookingRequest = {
+  property_id: string;
+  check_in: string | Date;
+  check_out: string | Date;
+  guest_count: number;
+  special_requests: string;
+};
+
+type BookingResponse = {
+  message: string;
+  booking_id: string;
+  clientSecret: string;
+  ephemeralKey: string;
+  customerId: string;
+  paymentIntent: string;
+};
+
+const formatedDate = (date: Date) => {
+  return format(date, "yyyy-MM-dd'T'HH:mm:ss'Z'");
+};
 
 const CheckoutScreen = () => {
   const item = useCartStore((state) => state.item);
   const getTotalPrice = useCartStore((state) => state.getTotalPrice);
 
+  const { initPaymentSheet, presentPaymentSheet } = useStripe();
+
   const { bottom } = useSafeAreaInsets();
+
+  const submitHandler = async () => {
+    if (!item) return;
+    try {
+      const bookingData: BookingRequest = {
+        property_id: item.product,
+        check_in: formatedDate(item.startDate as Date),
+        check_out: formatedDate(item.endDate as Date),
+        guest_count: 1,
+        special_requests: "",
+      };
+
+      console.log(bookingData);
+
+      const response = await apiClient.post<BookingResponse>(
+        "/bookings",
+        bookingData,
+      );
+
+      const { error: initPaymentSheetError } = await initPaymentSheet({
+        merchantDisplayName: "yasin yılmaz",
+        customerId: response.data.customerId,
+        customerEphemeralKeySecret: response.data.ephemeralKey,
+        paymentIntentClientSecret: response.data.paymentIntent,
+        allowsDelayedPaymentMethods: true,
+        returnURL: "rnholidia://checkout",
+      });
+
+      if (initPaymentSheetError) {
+        console.log("error", initPaymentSheetError);
+      }
+
+      const { error: presentPaymentSheetError } = await presentPaymentSheet();
+
+      if (presentPaymentSheetError) {
+        console.log("error", presentPaymentSheetError);
+      } else {
+        console.log("payment success");
+        toast.success("Payment Success");
+        router.push("/payment-successful");
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   if (!item)
     return (
@@ -28,6 +99,8 @@ const CheckoutScreen = () => {
         </Text>
       </View>
     );
+
+  // console.log(item);
 
   return (
     <Container>
@@ -135,6 +208,7 @@ const CheckoutScreen = () => {
           marginHorizontal: 16,
           paddingVertical: 16,
         }}
+        onPress={submitHandler}
       >
         <Text variant="button" className="text-center">
           Confirm and Pay

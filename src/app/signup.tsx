@@ -3,6 +3,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
 import { ActivityIndicator, TextInput, View } from "react-native";
+import { toast } from "sonner-native";
 
 import Header from "@/components/home/Header";
 import Container from "@/components/UI/Container";
@@ -46,7 +47,7 @@ const SignupScreen = () => {
         password,
       });
       setUser(loginResponse.data.user);
-
+      toast.success("signup success");
       signIn({
         access: loginResponse.data.token,
       });

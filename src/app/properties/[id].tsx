@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
 import { nanoid } from "nanoid/non-secure";
 import { Pressable, ScrollView, View } from "react-native";
+import { toast } from "sonner-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -163,7 +164,10 @@ const PropertyDetailScreen = () => {
           backgroundColor={COLORS["primary"]}
           borderRadius={16}
           style={{ paddingVertical: 16 }}
-          onPress={() => router.push("/checkout")}
+          onPress={() => {
+            toast.success("Booked successfully");
+            router.push("/checkout");
+          }}
         >
           <Text variant="button">Book Now!</Text>
         </SquircleButton>
