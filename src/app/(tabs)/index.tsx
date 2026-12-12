@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+
+import { router } from "expo-router";
 import { FlatList } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 
@@ -19,6 +22,13 @@ const HomeTab = () => {
       return response.data.properties;
     },
   });
+
+  // for develop
+  useEffect(() => {
+    setTimeout(() => {
+      router.push("/payment-successful");
+    }, 3000);
+  }, []);
 
   if (isLoading) return <LoadingIndicator />;
 
