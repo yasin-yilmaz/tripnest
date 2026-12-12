@@ -1,7 +1,9 @@
+import { useState } from "react";
+
 import { format } from "date-fns";
 import { router } from "expo-router";
 import { SquircleButton, SquircleView } from "expo-squircle-view";
-import { ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { toast } from "sonner-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -46,8 +48,11 @@ const CheckoutScreen = () => {
 
   const { bottom } = useSafeAreaInsets();
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const submitHandler = async () => {
     if (!item) return;
+    setIsLoading(true);
     try {
       const bookingData: BookingRequest = {
         property_id: item.product,
@@ -56,8 +61,6 @@ const CheckoutScreen = () => {
         guest_count: 1,
         special_requests: "",
       };
-
-      console.log(bookingData);
 
       const response = await apiClient.post<BookingResponse>(
         "/bookings",
@@ -88,6 +91,8 @@ const CheckoutScreen = () => {
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -210,9 +215,13 @@ const CheckoutScreen = () => {
         }}
         onPress={submitHandler}
       >
-        <Text variant="button" className="text-center">
-          Confirm and Pay
-        </Text>
+        {isLoading ? (
+          <ActivityIndicator />
+        ) : (
+          <Text variant="button" className="text-center">
+            Confirm and Pay
+          </Text>
+        )}
       </SquircleButton>
     </Container>
   );
