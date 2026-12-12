@@ -7,6 +7,7 @@ import { PropsWithChildren, useCallback, useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { Linking } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Toaster } from "sonner-native";
 import { useReactQueryDevTools } from "@dev-plugins/react-query";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -71,9 +72,11 @@ const Providers = ({ children }: PropsWithChildren) => {
         publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY!}
       >
         <QueryClientProvider client={queryClient}>
-          <BottomSheetModalProvider>
-            <ThemeProvider value={theme}>{children}</ThemeProvider>
-          </BottomSheetModalProvider>
+          <KeyboardProvider>
+            <BottomSheetModalProvider>
+              <ThemeProvider value={theme}>{children}</ThemeProvider>
+            </BottomSheetModalProvider>
+          </KeyboardProvider>
         </QueryClientProvider>
       </StripeProvider>
       <Toaster />

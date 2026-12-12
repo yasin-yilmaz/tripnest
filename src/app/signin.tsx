@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
-import { TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { toast } from "sonner-native";
 
 import Header from "@/components/home/Header";
@@ -43,47 +44,53 @@ const SigninScreen = () => {
 
   return (
     <Container>
-      <Header title="Login" />
-      <View className="mx-4 flex-1 ">
-        <View className="mb-16 mt-24 items-center justify-center gap-4">
-          <Image source={Logo as number} style={{ height: 40, width: 175 }} />
-          <Text variant="subtitle-primary" className="text-center">
-            Welcome back
-          </Text>
-        </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={4}
+      >
+        <Header title="Login" />
+        <View className="mx-4 flex-1 ">
+          <View className="mb-16 mt-24 items-center justify-center gap-4">
+            <Image source={Logo as number} style={{ height: 40, width: 175 }} />
+            <Text variant="subtitle-primary" className="text-center">
+              Welcome back X
+            </Text>
+          </View>
 
-        <View className="gap-8">
-          <TextInput
-            className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
-            placeholder="Email"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <TextInput
-            className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
-            placeholder="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoCapitalize="none"
-          />
+          <View className="gap-8">
+            <TextInput
+              className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
+              placeholder="Email"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <TextInput
+              className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
+              placeholder="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+          </View>
+          <SquircleButton
+            preserveSmoothing
+            cornerSmoothing={100}
+            borderRadius={16}
+            style={{
+              backgroundColor: COLORS["primary"],
+              marginTop: "auto",
+              paddingVertical: 16,
+            }}
+            onPress={signinHandler}
+          >
+            <Text variant="button" className="text-center">
+              Sign In
+            </Text>
+          </SquircleButton>
         </View>
-        <SquircleButton
-          preserveSmoothing
-          cornerSmoothing={100}
-          borderRadius={16}
-          style={{
-            backgroundColor: COLORS["primary"],
-            marginTop: "auto",
-            paddingVertical: 16,
-          }}
-          onPress={signinHandler}
-        >
-          <Text variant="button" className="text-center">
-            Sign In
-          </Text>
-        </SquircleButton>
-      </View>
+      </KeyboardAvoidingView>
     </Container>
   );
 };

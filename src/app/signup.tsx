@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
-import { ActivityIndicator, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, TextInput, View } from "react-native";
+import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { toast } from "sonner-native";
 
 import Header from "@/components/home/Header";
@@ -53,67 +54,74 @@ const SignupScreen = () => {
       });
       setIsLoading(false);
       router.push("/");
-    } catch (e) {
+    } catch (error) {
+      console.log(error);
       setIsLoading(false);
     }
   };
 
   return (
     <Container>
-      <Header title="Sign Up" />
-      <View className="mx-4 flex-1 ">
-        <View className="mb-16 mt-24 items-center justify-center gap-4">
-          <Image source={Logo as number} style={{ height: 40, width: 175 }} />
-          <Text variant="subtitle-primary" className="text-center">
-            Lets start here
-          </Text>
-        </View>
-
-        <View className="gap-8">
-          <TextInput
-            className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
-            placeholder="Name"
-            value={name}
-            onChangeText={setName}
-            textContentType="name"
-          />
-          <TextInput
-            className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
-            placeholder="Email"
-            value={email}
-            onChangeText={setEmail}
-            textContentType="emailAddress"
-          />
-          <TextInput
-            className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
-            placeholder="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            textContentType="password"
-            autoCapitalize="none"
-          />
-        </View>
-        <SquircleButton
-          preserveSmoothing
-          cornerSmoothing={100}
-          borderRadius={16}
-          style={{
-            backgroundColor: COLORS["primary"],
-            marginTop: "auto",
-            paddingVertical: 16,
-          }}
-          onPress={registerHandler}
-        >
-          {isLoading ? (
-            <ActivityIndicator color={"white"} />
-          ) : (
-            <Text variant="button" className="text-center">
-              Sign Up
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={4}
+      >
+        <Header title="Sign Up" />
+        <View className="mx-4 flex-1 ">
+          <View className="mb-16 mt-24 items-center justify-center gap-4">
+            <Image source={Logo as number} style={{ height: 40, width: 175 }} />
+            <Text variant="subtitle-primary" className="text-center">
+              Lets start here
             </Text>
-          )}
-        </SquircleButton>
-      </View>
+          </View>
+
+          <View className="gap-8">
+            <TextInput
+              className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
+              placeholder="Name"
+              value={name}
+              onChangeText={setName}
+              textContentType="name"
+            />
+            <TextInput
+              className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
+              placeholder="Email"
+              value={email}
+              onChangeText={setEmail}
+              textContentType="emailAddress"
+            />
+            <TextInput
+              className="rounded-xl bg-gray-200 px-4 py-5 text-xl"
+              placeholder="Password"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              textContentType="password"
+              autoCapitalize="none"
+            />
+          </View>
+          <SquircleButton
+            preserveSmoothing
+            cornerSmoothing={100}
+            borderRadius={16}
+            style={{
+              backgroundColor: COLORS["primary"],
+              marginTop: "auto",
+              paddingVertical: 16,
+            }}
+            onPress={registerHandler}
+          >
+            {isLoading ? (
+              <ActivityIndicator color={"white"} />
+            ) : (
+              <Text variant="button" className="text-center">
+                Sign Up
+              </Text>
+            )}
+          </SquircleButton>
+        </View>
+      </KeyboardAvoidingView>
     </Container>
   );
 };

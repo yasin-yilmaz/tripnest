@@ -40,6 +40,7 @@
     "react-native-fast-squircle": "^1.1.7",
     "react-native-flexible-grid": "^0.3.1",
     "react-native-gesture-handler": "~3.3.0",
+    "react-native-keyboard-controller": "1.22.7",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",
     "react-native-reanimated": "4.7.1",
