@@ -39,14 +39,24 @@
       [
         "@stripe/stripe-react-native",
         {
-          // "merchantIdentifier": "merchant.com.yourcompany.app",
           "enableGooglePay": true
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "bc7bbd3e-a704-4527-a354-73edf7d4d3e1"
+      }
     }
   }
 }
