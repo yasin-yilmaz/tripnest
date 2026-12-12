@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { router } from "expo-router";
 import { SquircleButton } from "expo-squircle-view";
-import { Platform, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, TextInput, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { toast } from "sonner-native";
 
@@ -24,8 +24,10 @@ const SigninScreen = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const signinHandler = async () => {
+    setIsLoading(true);
     try {
       const res = await apiClient.post("/users/login", {
         email,
@@ -39,6 +41,8 @@ const SigninScreen = () => {
       router.push("/");
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -85,9 +89,13 @@ const SigninScreen = () => {
             }}
             onPress={signinHandler}
           >
-            <Text variant="button" className="text-center">
-              Sign In
-            </Text>
+            {isLoading ? (
+              <ActivityIndicator color={"white"} />
+            ) : (
+              <Text variant="button" className="text-center">
+                Sign Up
+              </Text>
+            )}
           </SquircleButton>
         </View>
       </KeyboardAvoidingView>
